@@ -44,6 +44,14 @@ main>.reader{position:sticky;z-index:1;padding:6px 0;background:#f8f6ef;border-b
 }
 @media(max-width:365px){header button{font-size:12px}.split .list{grid-template-columns:1fr}.reader:not(:has(select))>*{font-size:12px!important}main>nav[aria-label] a{font-size:12px}}
 
+.cadgrid{display:grid;grid-template-columns:1.04fr 1fr;gap:26px;align-items:start}.cadgrid h2{margin-top:0}
+.plan-card{display:block;background:white;padding:8px 8px 14px;border:1px solid #d5dad4;border-radius:12px;text-align:center}
+.plan-card img{display:block;width:100%;height:auto;cursor:zoom-in}
+.cadrows{display:grid;gap:8px;margin-bottom:16px}.cadrows button{display:flex;align-items:center;text-align:left;background:white;color:#163d38;padding:12px;gap:10px;font-weight:600}.cadrows b{color:#985232}.cadrows i{white-space:nowrap;font-size:14px}.cadrows button:hover{background:#e2eee3}
+@media(max-width:850px){.cadgrid{grid-template-columns:1fr}.daytabs{display:grid;grid-template-columns:1fr 1fr}.daytabs a{border-radius:9px}.cadgrid>div,.volume .actions{min-width:0}.volume .actions>*{white-space:normal}}
+
+.cadgrid>div{min-width:0}.cadgrid h2{scroll-margin-top:85px}.cadjump{font-weight:650;margin:0 0 12px;display:inline-block;text-decoration:underline}
+
 form{margin:14vh auto 0;max-width:430px}form h1{font-size:44px}input,button{padding:14px 18px;font:inherit;border:1px solid #aebcb1;border-radius:8px}input,form button{width:100%;margin:7px 0 16px}button{background:#173c38;color:white;cursor:pointer}header{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}header button{padding:8px 13px}#note{color:#8e381f}img{background:#e8e4da}main>nav{display:flex;gap:10px;flex-wrap:wrap}header{position:sticky;top:0;background:#f6f4ed;padding:8px 0;z-index:2}h2{scroll-margin-top:130px}#full{width:100%;height:auto;max-height:76vh}#note{overflow-wrap:anywhere}#copy{width:100%}@media(max-width:550px){header button{font-size:13px;padding:8px}header{gap:4px}}</style>
 <form><b>PRYWATNY DOSTĘP</b><h1>Dom Powstańców</h1><p>Galeria i dokumentacja remontu</p><label>Hasło<input type="password" required autocomplete="off"></label><button>Otwórz</button></form>
 <div role="status" id="note"></div><div hidden id="inside"><header><button id="gallery">Dom</button><button id="docs">Dokumentacja</button><button id="share">Kopiuj link</button></header><main></main><footer><button id="lock">Zablokuj album</button></footer></div>
@@ -67,7 +75,7 @@ form.onsubmit=async e=>{
  try{
  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(link+'\n'+$('input').value),'PBKDF2',false,['deriveKey']);
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob('apPJzHhYw5uwohyQTpkF7g=='),c=>c.charCodeAt(0)),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
- data=JSON.parse(new TextDecoder().decode(await decrypt('b45580b349368709e78823a1a0484c19.bin')));
+ data=JSON.parse(new TextDecoder().decode(await decrypt('65879e8b8484b706234bba8d6db188ee.bin')));
  history.replaceState(null,'',location.pathname);form.reset();form.hidden=true;$('#inside').hidden=false;go(initial||'Galeria/index.html');history.replaceState({page:current},'',location.pathname)
  }catch(err){note.textContent='Nie udało się otworzyć. Sprawdź pełny link, hasło i połączenie.';button.disabled=false}
 };
@@ -80,7 +88,7 @@ async function blob(name,page=-1){
 }
 let sequence=[],touch=null;
 function mode(page){
- const docs=['Budowa/index.html','budowa','ogolny','prad','energia'].includes(page);
+ const docs=['Budowa/index.html','budowa','ogolny','prad','energia','cad'].includes(page);
  $('#gallery').setAttribute('aria-pressed',!docs);$('#docs').setAttribute('aria-pressed',docs);
 }
 function render(page){
@@ -110,7 +118,7 @@ function navigate(name){
 }
 function go(name){
  if(Object.hasOwn(data.pages,name))return render(name);
- if(Object.hasOwn(data.files,name))return view(name);
+ if(Object.hasOwn(data.files,name))return ['application/zip','image/vnd.dxf'].includes(data.files[name].type)?render('cad'):view(name);
  render('Galeria/index.html');note.textContent='Tego materiału nie ma w bieżącym wydaniu.'
 }
 async function download(name){
