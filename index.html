@@ -1,10 +1,20 @@
 <!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Dom Powstańców</title>
 <style>*{box-sizing:border-box}body{margin:auto;padding:0 4vw 70px;background:#f8f6ef;color:#163d38;font:16px/1.5 system-ui;max-width:1390px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}h1{font:normal clamp(31px,4vw,54px)/1.07 Georgia;margin:9px 0}p{margin:0 0 22px;max-width:760px}small,b{font-size:13px;font-weight:650;letter-spacing:.06em}nav{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:16px;margin:0 0 19px;border-bottom:1px solid #c6d3ca}nav a{font-size:14px;font-weight:550;padding:8px 11px;border-radius:20px;background:#e8ebe2}nav a.on{color:white;background:#23554d;text-decoration:none}nav.tabs a.on{background:#985232}header{align-items:center}header button:nth-child(2){margin-right:auto}header button:last-child{margin-left:0!important}svg .desc.tight{font-size:31px}.split{display:grid;grid-template-columns:1.55fr 1fr;gap:4%}.split>div:first-child{align-self:start}svg{display:block;width:100%;background:#fffdf9;border:1px solid #dcd9d0;border-radius:16px}svg polygon{fill:#c9dbcc;stroke:#254c44;stroke-width:6;stroke-linejoin:round}svg a:nth-child(3n+2) polygon{fill:#f1d5b9}svg a:nth-child(3n) polygon{fill:#d7e4ea}svg a:hover polygon,svg a:focus-visible polygon{fill:#25584e}svg text{font:bold 53px system-ui;text-anchor:middle;dominant-baseline:central;fill:#173c38;pointer-events:none}svg .desc{font:36px system-ui}svg a:hover text,svg a:focus-visible text{fill:white}.legend{font-size:14px;margin:12px 0;font-weight:600}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:7px}.split .list{grid-template-columns:1fr;align-content:start}.list a,article a{background:white;border-radius:8px;padding:11px 14px;display:flex;align-items:center;gap:9px;font-size:15px}.list b,article b{color:#934c2f;min-width:42px}i{margin-left:auto;font-style:normal}article{display:grid;gap:8px;margin:18px 0}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-bottom:24px}section a{display:block;background:white;padding-bottom:14px;border-radius:12px;overflow:hidden}section img{width:100%;height:clamp(245px,30vw,430px);object-fit:contain;display:block;margin-bottom:10px}section strong,section small{display:block;margin:3px 14px}section small{color:#6b756d}.warn{background:#f5e5d6;padding:14px;border-radius:10px;margin-top:24px}#note:not(:empty){position:fixed;bottom:15px;left:5vw;right:5vw;padding:12px;background:#ffedda;z-index:5;border-radius:10px}main>nav:first-child{gap:6px;margin-top:10px}#full{object-fit:contain}header{background:#f8f6ef!important}
 @media(max-width:850px){.split{display:block}.list{grid-template-columns:1fr}nav a{font-size:13px;padding:7px 9px}header{flex-wrap:nowrap!important}header button{font-size:13px;padding:7px!important}nav{gap:4px!important;padding-bottom:10px;margin-bottom:12px}body{font-size:15px}p{margin-bottom:13px}svg .desc{font-size:41px}svg a .desc.tight{display:none}svg text{font-size:62px}h2{font-size:21px}}
+footer{margin-top:42px;border-top:1px solid #d5dad4;padding-top:18px}#lock{color:#31514b;background:none;padding:7px 12px;font-size:14px}
+.deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px;margin:20px 0}
+.sheet{max-width:100%;min-width:0;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #d8ded8;margin-bottom:12px}
+.sheet img,.inline-plan img{width:100%;height:auto;display:block;background:white;cursor:zoom-in}
+.inline-plan{display:block;margin:10px 0 25px}.sheet>div,.row,.actions{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.sheet>div{padding:14px}.sheet>div a,.row a{flex:1;font-weight:600;min-width:145px}.row{background:white;border-radius:10px;padding-right:10px}
+.row button,.sheet button,.actions a,.actions button{padding:9px 13px;font-size:14px;font-weight:600;border-radius:8px;white-space:nowrap}
+.actions{max-width:none;justify-content:flex-start;gap:6px;margin-bottom:12px}.actions a{border:1px solid #859c90}.actions a[download]{background:#205349;color:white;order:-1}.actions button{background:transparent;color:#17443a}
+.book{width:100%;overflow-x:auto;padding:2px 0 20px}.book img{width:100%;height:auto;display:block;cursor:zoom-in;margin:8px 0 24px;background:white;border:1px solid #d5dad4}.book.zoom img{width: max(150%,1200px);max-width:none;cursor:zoom-out}.book small{color:#526a61}
+@media(max-width:600px){.actions a,.actions button{padding:9px;font-size:13px}.row{padding:6px;gap:2px}.row a{padding:6px}.row button{font-size:13px}.book{width:100%}main h2{overflow-wrap:anywhere}}
 
-form{margin:14vh auto 0;max-width:430px}form h1{font-size:44px}input,button{padding:14px 18px;font:inherit;border:1px solid #aebcb1;border-radius:8px}input,form button{width:100%;margin:7px 0 16px}button{background:#173c38;color:white;cursor:pointer}header{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}header button{padding:8px 13px}header button:last-child{margin-left:auto;background:#fff;color:#173c38}#note{color:#8e381f}img{background:#e8e4da}main>nav{display:flex;gap:10px;flex-wrap:wrap}header{position:sticky;top:0;background:#f6f4ed;padding:8px 0;z-index:2}h2{scroll-margin-top:130px}#full{width:100%;height:auto;max-height:76vh}iframe{width:100%;height:72vh;border:0}#note{overflow-wrap:anywhere}#copy{width:100%}@media(max-width:550px){header button{font-size:13px;padding:8px}header{gap:4px}}</style>
+form{margin:14vh auto 0;max-width:430px}form h1{font-size:44px}input,button{padding:14px 18px;font:inherit;border:1px solid #aebcb1;border-radius:8px}input,form button{width:100%;margin:7px 0 16px}button{background:#173c38;color:white;cursor:pointer}header{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}header button{padding:8px 13px}#note{color:#8e381f}img{background:#e8e4da}main>nav{display:flex;gap:10px;flex-wrap:wrap}header{position:sticky;top:0;background:#f6f4ed;padding:8px 0;z-index:2}h2{scroll-margin-top:130px}#full{width:100%;height:auto;max-height:76vh}#note{overflow-wrap:anywhere}#copy{width:100%}@media(max-width:550px){header button{font-size:13px;padding:8px}header{gap:4px}}</style>
 <form><b>PRYWATNY DOSTĘP</b><h1>Dom Powstańców</h1><p>Galeria i dokumentacja remontu</p><label>Hasło<input type="password" required autocomplete="off"></label><button>Otwórz</button></form>
-<div role="status" id="note"></div><div hidden id="inside"><header><button id="gallery">Rzuty</button><button id="docs">Pliki</button><button id="share">Kopiuj link</button><button id="lock">Zamknij</button></header><main></main></div>
+<div role="status" id="note"></div><div hidden id="inside"><header><button id="gallery">Rzuty</button><button id="docs">Pliki</button><button id="share">Kopiuj link</button></header><main></main><footer><button id="lock">Zablokuj album</button></footer></div>
 <script>
 const $=s=>document.querySelector(s), form=$('form'), main=$('main'),note=$('#note');
 let link=new URLSearchParams(location.hash.slice(1)).get('k'),key,data,urls=[],epoch=0;
@@ -25,14 +35,14 @@ form.onsubmit=async e=>{
  try{
  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(link+'\n'+$('input').value),'PBKDF2',false,['deriveKey']);
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob('apPJzHhYw5uwohyQTpkF7g=='),c=>c.charCodeAt(0)),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
- data=JSON.parse(new TextDecoder().decode(await decrypt('96435bf0887fcc8db2aa8e5328edff83.bin')));
+ data=JSON.parse(new TextDecoder().decode(await decrypt('fc86b3d43583314a7a28b06e60f337cb.bin')));
  history.replaceState(null,'',location.pathname);form.reset();form.hidden=true;$('#inside').hidden=false;go(initial||'Galeria/index.html');history.replaceState({page:current},'',location.pathname)
  }catch(err){note.textContent='Nie udało się otworzyć. Sprawdź pełny link, hasło i połączenie.';button.disabled=false}
 };
 let observers=[],previous=null,position=0;
 function clean(){observers.forEach(o=>o.disconnect());observers=[];epoch++;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];note.textContent=''}
-async function blob(name){
- const version=epoch,f=data.files[name],buf=await decrypt(f.id);
+async function blob(name,page=-1){
+ const version=epoch,f=data.files[name],buf=await decrypt(page<0?f.id:f.previews[page]);
  if(version!==epoch)return;
  const url=URL.createObjectURL(new Blob([buf],{type:f.type}));urls.push(url);return url
 }
@@ -43,7 +53,7 @@ function render(page){
   const observer=new IntersectionObserver(async entries=>{
    if(!entries.some(x=>x.isIntersecting)||!img.isConnected)return;
    observer.disconnect();
-   try{const u=await blob(img.dataset.photo);if(u)img.src=u}catch{img.alt='Kliknij, aby ponowić pobieranie'}
+   try{const u=await blob(img.dataset.photo,data.files[img.dataset.photo].previews?0:-1);if(u)img.src=u}catch{img.alt='Kliknij, aby ponowić pobieranie'}
   },{rootMargin:'100px'});observers.push(observer);observer.observe(img)
  }
 }
@@ -57,6 +67,10 @@ function go(name){
  if(Object.hasOwn(data.files,name))return view(name);
  render('Galeria/index.html');note.textContent='Tego materiału nie ma w bieżącym wydaniu.'
 }
+async function download(name){
+ const u=await blob(name);if(!u)return;
+ const a=document.createElement('a');a.href=u;a.download=name.split('/').pop();document.body.append(a);a.click();a.remove()
+}
 async function view(name){
  if(data.pages[current]){previous=current;position=window.scrollY} else {previous=Object.keys(data.pages).find(k=>data.pages[k].includes('data-to="'+name+'"'))||'Galeria/index.html';position=0}
  clean();current=name;window.scrollTo(0,0);
@@ -66,12 +80,28 @@ async function view(name){
  try{
  const u=await blob(name);if(!u)return;
  const pdf=data.files[name].type==='application/pdf';
- $('main p').innerHTML='<a target="_blank" rel="noopener" href="'+u+'">Otwórz osobno ↗</a>　<a href="'+u+'" download>Pobierz</a>';
+ $('main p').innerHTML='<a target="_blank" rel="noopener" href="'+u+'">Otwórz osobno ↗</a>　<a href="'+u+'" download>Pobierz ↓</a>';
  $('main p a[download]').download=name.split('/').pop();
- const media=document.createElement(pdf?'iframe':'img');media.id='full';media.src=u;media.title='Podgląd';main.append(media)
+ if(!pdf){
+  const media=document.createElement('img');media.id='full';media.src=u;media.alt=data.labels[name];main.append(media);return
+ }
+ const actions=$('main p');actions.className='actions';
+ actions.querySelector('[download]').textContent='Pobierz PDF ↓';
+ const zoom=document.createElement('button');zoom.textContent='Powiększ';actions.append(zoom);
+ const book=document.createElement('div');book.className='book';main.append(book);
+ zoom.onclick=()=>{const wide=book.classList.toggle('zoom');zoom.textContent=wide?'Dopasuj':'Powiększ'};
+ const count=data.files[name].previews.length;
+ for(let i=0;i<count;i++){
+  const src=await blob(name,i);if(!src||!book.isConnected)return;
+  const pic=document.createElement('img');pic.src=src;pic.alt='Strona '+(i+1)+' z '+count;
+  pic.onclick=()=>zoom.click();const num=document.createElement('small');num.textContent=pic.alt;
+  book.append(num,pic)
+ }
  }catch{if(name===current)note.textContent='Nie udało się otworzyć pliku. Wróć i spróbuj ponownie.'}
 }
-main.onclick=e=>{
+main.onclick=async e=>{
+ const button=e.target.closest('button[data-download]');
+ if(button){button.disabled=true;try{await download(button.dataset.download)}catch{note.textContent='Nie udało się pobrać pliku. Spróbuj ponownie.'}finally{button.disabled=false}return}
  const a=e.target.closest('a[data-to],a[data-jump]');if(!a)return;e.preventDefault();
  if(a.dataset.jump)return document.getElementById(a.dataset.jump)?.scrollIntoView();
  navigate(a.dataset.to)
