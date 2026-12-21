@@ -1,0 +1,78 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>Dom Powstańców</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:32px 5vw 70px;background:#f6f4ed;color:#173c38;font:16px/1.5 system-ui;max-width:1450px}b,small{font-size:13px;letter-spacing:.06em}h1{font:normal clamp(32px,5vw,62px) Georgia;margin:15px 0}p{max-width:760px;margin:0 0 25px}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:18px}section a,article a{background:white;border-radius:10px;overflow:hidden;padding-bottom:14px;display:block}section a:hover,article a:hover{outline:2px solid #bb662a}img{width:100%;height:230px;object-fit:contain;background:#e7e6df;display:block;margin-bottom:12px}strong,small{display:block;margin:4px 16px}article a{padding:14px;margin-bottom:8px}article{max-width:850px}h2{margin-top:32px}nav{margin:20px 0;font-weight:600}nav a{display:inline-block;margin-right:22px;border-bottom:1px solid}footer{margin-top:40px}
+form{margin:14vh auto 0;max-width:430px}form h1{font-size:44px}input,button{padding:14px 18px;font:inherit;border:1px solid #aebcb1;border-radius:8px}input,form button{width:100%;margin:7px 0 16px}button{background:#173c38;color:white;cursor:pointer}header{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}header button{padding:8px 13px}header button:last-child{margin-left:auto;background:#fff;color:#173c38}#note{color:#8e381f}img{background:#e8e4da}main>nav{display:flex;gap:10px;flex-wrap:wrap}header{position:sticky;top:0;background:#f6f4ed;padding:8px 0;z-index:2}h2{scroll-margin-top:130px}#full{width:100%;height:auto;max-height:76vh}iframe{width:100%;height:72vh;border:0}#note{overflow-wrap:anywhere}#copy{width:100%}@media(max-width:550px){header button{font-size:13px;padding:8px}header{gap:4px}}</style>
+<form><b>PRYWATNY DOSTĘP</b><h1>Dom Powstańców</h1><p>Galeria i dokumentacja remontu</p><label>Hasło<input type="password" required autocomplete="off"></label><button>Otwórz</button></form>
+<div role="status" id="note"></div><div hidden id="inside"><header><button id="gallery">Galeria</button><button id="docs">Dokumentacja</button><button id="share">Kopiuj link</button><button id="lock">Zamknij</button></header><main></main></div>
+<script>
+const $=s=>document.querySelector(s), form=$('form'), main=$('main'),note=$('#note');
+let link=new URLSearchParams(location.hash.slice(1)).get('k'),key,data,urls=[],epoch=0;
+let current='',initial=new URLSearchParams(location.hash.slice(1)).get('p');
+if(!link){note.textContent='Użyj pełnego linku z zaproszenia.';form.querySelector('button').disabled=true}
+window.onhashchange=()=>{
+ const next=new URLSearchParams(location.hash.slice(1));
+ if(next.has('k'))location.reload()
+};
+async function decrypt(id){
+ const res=await fetch('./'+id,{cache:'no-store'});
+ if(!res.ok)throw Error('fetch');
+ const b=new Uint8Array(await res.arrayBuffer());
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))
+}
+form.onsubmit=async e=>{
+ e.preventDefault();const button=form.querySelector('button');button.disabled=true;note.textContent='Otwieranie…';
+ try{
+ const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(link+'\n'+$('input').value),'PBKDF2',false,['deriveKey']);
+ key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob('apPJzHhYw5uwohyQTpkF7g=='),c=>c.charCodeAt(0)),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
+ data=JSON.parse(new TextDecoder().decode(await decrypt('data.bin')));
+ history.replaceState(null,'',location.pathname);form.reset();form.hidden=true;$('#inside').hidden=false;go(initial||'Galeria/index.html')
+ }catch(err){note.textContent='Nie udało się otworzyć. Sprawdź pełny link, hasło i połączenie.';button.disabled=false}
+};
+function clean(){epoch++;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];note.textContent=''}
+async function blob(name){
+ const version=epoch,f=data.files[name],buf=await decrypt(f.id);
+ if(version!==epoch)return;
+ const url=URL.createObjectURL(new Blob([buf],{type:f.type}));urls.push(url);return url
+}
+function render(page){
+ current=page;
+ clean();main.innerHTML=data.pages[page];window.scrollTo(0,0);
+ for(const img of main.querySelectorAll('img')){
+  const observer=new IntersectionObserver(async entries=>{
+   if(!entries.some(x=>x.isIntersecting)||!img.isConnected)return;
+   observer.disconnect();
+   try{const u=await blob(img.dataset.photo);if(u)img.src=u}catch{img.alt='Kliknij, aby ponowić pobieranie'}
+  },{rootMargin:'100px'});observer.observe(img)
+ }
+}
+function go(name){
+ if(Object.hasOwn(data.pages,name))return render(name);
+ if(Object.hasOwn(data.files,name))return view(name);
+ render('Galeria/index.html');note.textContent='Tego materiału nie ma w bieżącym wydaniu.'
+}
+async function view(name){
+ clean();current=name;window.scrollTo(0,0);
+ main.innerHTML='<nav><button id="back">← Powrót</button></nav><h2></h2><p>Otwieranie…</p>';
+ $('#back').onclick=()=>render(name.slice(0,name.lastIndexOf('/')+1)+'index.html');
+ $('main h2').textContent=name.split('/').pop();
+ try{
+ const u=await blob(name);if(!u)return;
+ const pdf=data.files[name].type==='application/pdf';
+ $('main p').innerHTML='<a target="_blank" rel="noopener" href="'+u+'">Otwórz osobno ↗</a>　<a href="'+u+'" download>Pobierz</a>';
+ $('main p a[download]').download=name.split('/').pop();
+ const media=document.createElement(pdf?'iframe':'img');media.id='full';media.src=u;media.title='Podgląd';main.append(media)
+ }catch{if(name===current)note.textContent='Nie udało się otworzyć pliku. Wróć i spróbuj ponownie.'}
+}
+main.onclick=e=>{
+ const a=e.target.closest('a[data-to],a[data-jump]');if(!a)return;e.preventDefault();
+ if(a.dataset.jump)return document.getElementById(a.dataset.jump).scrollIntoView();
+ go(a.dataset.to)
+};
+$('#share').onclick=async()=>{
+ const url=location.origin+location.pathname+'#'+new URLSearchParams({k:link,p:current});
+ try{await navigator.clipboard.writeText(url);note.textContent='Skopiowano link. Z hasłem otwiera też pozostałe materiały.'}
+ catch{window.prompt('Skopiuj pełny link. Hasło daje dostęp do całego albumu.',url)}
+};
+$('#gallery').onclick=()=>render('Galeria/index.html');$('#docs').onclick=()=>render('Budowa/index.html');
+$('#lock').onclick=()=>{clean();link=null;data=null;key=null;main.replaceChildren();$('#inside').hidden=true;location.reload()};
+</script></html>
