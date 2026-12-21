@@ -208,7 +208,9 @@ async function view(name,step=false){
   const wrap=document.createElement('div'),pic=document.createElement('img');pic.alt='Strona '+(i+1)+' z '+count;pic.dataset.num=i;
   const ratio=data.files[name].ratios?.[i];if(ratio)pic.style.aspectRatio=ratio;
   pic.onclick=magnify;const num=document.createElement('small');num.textContent=pic.alt;
-  wrap.append(num,pic);book.append(wrap);if(count<=3){const src=await blob(name,i);if(!src||!book.isConnected)return;pic.src=src}else lazy.observe(wrap);
+  wrap.append(num,pic);book.append(wrap);if(count<=3){
+   blob(name,i).then(src=>{if(src&&book.isConnected)pic.src=src}).catch(()=>{pic.alt='Błąd pobierania. Otwórz PDF osobno.'})
+  }else lazy.observe(wrap);
  }
  }catch{if(name===current)note.textContent='Nie udało się otworzyć pliku. Wróć i spróbuj ponownie.'}
 }
