@@ -11,10 +11,17 @@ footer{margin-top:42px;border-top:1px solid #d5dad4;padding-top:18px}#lock{color
 .actions{max-width:none;justify-content:flex-start;gap:6px;margin-bottom:12px}.actions a{border:1px solid #859c90}.actions a[download]{background:#205349;color:white;order:-1}.actions button{background:transparent;color:#17443a}
 .book{width:100%;overflow-x:auto;padding:2px 0 20px}.book img{width:100%;height:auto;display:block;cursor:zoom-in;margin:8px 0 24px;background:white;border:1px solid #d5dad4}.book.zoom img{width: max(150%,1200px);max-width:none;cursor:zoom-out}.book small{color:#526a61}
 @media(max-width:600px){.actions a,.actions button{padding:9px;font-size:13px}.row{padding:6px;gap:2px}.row a{padding:6px}.row button{font-size:13px}.book{width:100%}main h2{overflow-wrap:anywhere}}
+header{border-bottom:1px solid #cdd7cb;margin-bottom:12px!important;background:#f8f6eff5!important;backdrop-filter:blur(12px)}
+header button{border:0;background:transparent;color:#244a43;font-weight:650;letter-spacing:-.01em}header [aria-pressed=true]{background:#183f39;color:white}header #share{border:1px solid #c3cdc2;font-weight:500}
+.pack{display:grid;grid-template-columns:clamp(120px,20vw,212px) 1fr;align-items:center;gap:4%;padding:24px;background:#e1ebdf;border-radius:16px;margin:20px 0 32px}.pack img{display:block;width:100%;box-shadow:0 6px 14px #18342d1f}.pack h2{font:normal clamp(27px,3vw,42px)/1.1 Georgia;margin:12px 0}.pack p{max-width:540px}.pack .actions button[data-download]{background:#173c38;color:white}
+.topics{grid-template-columns:repeat(4,1fr)}.topics a{font-weight:600}.roomline{display:flex;align-items:baseline;gap:14px;justify-content:space-between;border-top:1px solid #cccfc6;padding:22px 0 0;margin:29px 0 15px}.roomline a,.shortcut{font-size:14px;font-weight:600;color:#8e482c;margin:0 0 8px}.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.cards:has(>a:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.cards img{height:auto;aspect-ratio:4/3;background:#f0ede6}.cards a:hover{box-shadow:0 6px 14px #22453116}.tools{align-items:center}.tools button{padding:7px 15px}.tools #back{margin-right:auto}.tools span{font-variant-numeric:tabular-nums}.book>div{scroll-margin-top:65px}.book img:not([src]){background:#e5e9e3}select{font:inherit;font-size:14px;padding:8px;border-radius:6px;color:inherit;background:white}summary{cursor:pointer;font-weight:600;padding:12px}#full{touch-action:pan-y pinch-zoom}
+@media(max-width:850px){.cards,.topics{grid-template-columns:repeat(2,minmax(0,1fr))}.roomline a{font-size:12px;flex-shrink:0}}
+@media(max-width:580px){.pack{grid-template-columns:1fr;padding:16px;gap:16px}.pack>div{grid-row:1}.pack img{max-width:200px;margin:auto}.pack .actions{margin-bottom:0}.cards,.cards:has(>a:nth-child(2):last-child){grid-template-columns:1fr}.cards img{aspect-ratio:auto;max-height:62vh}.tools button{padding:7px 12px}.topics a{font-size:13px;padding:10px}.roomline{font-size:19px}header button{white-space:nowrap}body{padding-left:3vw;padding-right:3vw}.pack small{font-size:11px}}
+.picker{display:flex;gap:12px;align-items:center;font-size:14px;font-weight:600}.picker select{min-width:170px;max-width:70%}.roomline{scroll-margin-top:58px}.pack img{height:auto}.sheet img{object-fit:contain}
 
 form{margin:14vh auto 0;max-width:430px}form h1{font-size:44px}input,button{padding:14px 18px;font:inherit;border:1px solid #aebcb1;border-radius:8px}input,form button{width:100%;margin:7px 0 16px}button{background:#173c38;color:white;cursor:pointer}header{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}header button{padding:8px 13px}#note{color:#8e381f}img{background:#e8e4da}main>nav{display:flex;gap:10px;flex-wrap:wrap}header{position:sticky;top:0;background:#f6f4ed;padding:8px 0;z-index:2}h2{scroll-margin-top:130px}#full{width:100%;height:auto;max-height:76vh}#note{overflow-wrap:anywhere}#copy{width:100%}@media(max-width:550px){header button{font-size:13px;padding:8px}header{gap:4px}}</style>
 <form><b>PRYWATNY DOSTĘP</b><h1>Dom Powstańców</h1><p>Galeria i dokumentacja remontu</p><label>Hasło<input type="password" required autocomplete="off"></label><button>Otwórz</button></form>
-<div role="status" id="note"></div><div hidden id="inside"><header><button id="gallery">Rzuty</button><button id="docs">Pliki</button><button id="share">Kopiuj link</button></header><main></main><footer><button id="lock">Zablokuj album</button></footer></div>
+<div role="status" id="note"></div><div hidden id="inside"><header><button id="gallery">Dom</button><button id="docs">Dokumentacja</button><button id="share">Kopiuj link</button></header><main></main><footer><button id="lock">Zablokuj album</button></footer></div>
 <script>
 const $=s=>document.querySelector(s), form=$('form'), main=$('main'),note=$('#note');
 let link=new URLSearchParams(location.hash.slice(1)).get('k'),key,data,urls=[],epoch=0;
@@ -35,31 +42,45 @@ form.onsubmit=async e=>{
  try{
  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(link+'\n'+$('input').value),'PBKDF2',false,['deriveKey']);
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob('apPJzHhYw5uwohyQTpkF7g=='),c=>c.charCodeAt(0)),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
- data=JSON.parse(new TextDecoder().decode(await decrypt('fc86b3d43583314a7a28b06e60f337cb.bin')));
+ data=JSON.parse(new TextDecoder().decode(await decrypt('fa3f3c0d4eb18a55def751ffed21995e.bin')));
  history.replaceState(null,'',location.pathname);form.reset();form.hidden=true;$('#inside').hidden=false;go(initial||'Galeria/index.html');history.replaceState({page:current},'',location.pathname)
  }catch(err){note.textContent='Nie udało się otworzyć. Sprawdź pełny link, hasło i połączenie.';button.disabled=false}
 };
 let observers=[],previous=null,position=0;
 function clean(){observers.forEach(o=>o.disconnect());observers=[];epoch++;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];note.textContent=''}
 async function blob(name,page=-1){
- const version=epoch,f=data.files[name],buf=await decrypt(page<0?f.id:f.previews[page]);
+ const version=epoch,f=data.files[name],buf=await decrypt(page===-2?f.thumb:page<0?f.id:f.previews[page]);
  if(version!==epoch)return;
- const url=URL.createObjectURL(new Blob([buf],{type:f.type}));urls.push(url);return url
+ const url=URL.createObjectURL(new Blob([buf],{type:page===-2?'image/jpeg':f.type}));urls.push(url);return url
+}
+let sequence=[],touch=null;
+function mode(page){
+ const docs=['Budowa/index.html','budowa','ogolny','prad','energia'].includes(page);
+ $('#gallery').setAttribute('aria-pressed',!docs);$('#docs').setAttribute('aria-pressed',docs);
 }
 function render(page){
+ mode(page);sequence=[];
  current=page;
  clean();main.innerHTML=data.pages[page];window.scrollTo(0,0);
+ if($('#place'))$('#place').onchange=e=>{document.getElementById(e.target.value)?.scrollIntoView();e.target.selectedIndex=0};
  for(const img of main.querySelectorAll('img')){
+  const media=data.files[img.dataset.photo];
+  if(media.ratio){const [w,h]=media.ratio.split('/');img.width=Number(w);img.height=Number(h)}
+  if(media.previews)img.style.aspectRatio=media.ratios?.[0]||'auto 1.414';
   const observer=new IntersectionObserver(async entries=>{
    if(!entries.some(x=>x.isIntersecting)||!img.isConnected)return;
    observer.disconnect();
-   try{const u=await blob(img.dataset.photo,data.files[img.dataset.photo].previews?0:-1);if(u)img.src=u}catch{img.alt='Kliknij, aby ponowić pobieranie'}
+   try{const u=await blob(img.dataset.photo,media.previews?0:media.thumb&&img.closest("section")?-2:-1);if(u)img.src=u}catch{img.alt='Kliknij, aby ponowić pobieranie'}
   },{rootMargin:'100px'});observers.push(observer);observer.observe(img)
  }
 }
-window.onpopstate=e=>{if(data)go(e.state?.page||'Galeria/index.html')};
+history.scrollRestoration='manual';
+window.onpopstate=e=>{if(data){go(e.state?.page||'Galeria/index.html');if(e.state?.y)window.scrollTo(0,e.state.y)}};
 function navigate(name){
- if(name!==current)history.pushState({page:name},'',location.pathname);
+ if(name!==current){
+ history.replaceState({page:current,y:window.scrollY},'',location.pathname);
+ history.pushState({page:name,origin:current},'',location.pathname)
+ }
  go(name)
 }
 function go(name){
@@ -71,15 +92,44 @@ async function download(name){
  const u=await blob(name);if(!u)return;
  const a=document.createElement('a');a.href=u;a.download=name.split('/').pop();document.body.append(a);a.click();a.remove()
 }
-async function view(name){
- if(data.pages[current]){previous=current;position=window.scrollY} else {previous=Object.keys(data.pages).find(k=>data.pages[k].includes('data-to="'+name+'"'))||'Galeria/index.html';position=0}
+function shiftPhoto(n){
+ if(sequence.length<2||!$('#full'))return;
+ const next=sequence[(sequence.indexOf(current)+n+sequence.length)%sequence.length];
+ history.replaceState({page:next,origin:history.state?.origin},'',location.pathname);view(next,true)
+}
+window.addEventListener('keydown',e=>{
+ if(!data||!$('#full')||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key==='ArrowRight')shiftPhoto(1);
+ if(e.key==='ArrowLeft')shiftPhoto(-1);
+ if(e.key==='Escape')$('#back').click();
+});
+main.addEventListener('touchstart',e=>{
+ touch=e.target.id==='full'&&e.touches.length===1?e.touches[0]:null
+},{passive:true});
+main.addEventListener('touchend',e=>{
+ if(!touch||e.touches.length||window.visualViewport?.scale>1)return;
+ const x=e.changedTouches[0].clientX-touch.clientX,y=e.changedTouches[0].clientY-touch.clientY;touch=null;
+ if(Math.abs(x)>55&&Math.abs(x)>Math.abs(y)*1.5)shiftPhoto(x<0?1:-1)
+},{passive:true});
+async function view(name,step=false){
+ if(!step){
+ const fromPage=!!data.pages[current];
+ previous=fromPage?current:Object.keys(data.pages).find(k=>k.startsWith(name.split('/').slice(0,2).join('/')+'/')&&data.pages[k].includes('data-to="'+name+'"'))||Object.keys(data.pages).find(k=>data.pages[k].includes('data-to="'+name+'"'))||'Galeria/index.html';
+ position=fromPage?window.scrollY:0;mode(previous);
+ const src=document.createElement('template');src.innerHTML=data.pages[previous];
+ sequence=[...new Set([...src.content.querySelectorAll('a[data-to]')].map(a=>a.dataset.to).filter(n=>data.files[n]?.type.startsWith('image/')))];
+ }
  clean();current=name;window.scrollTo(0,0);
- main.innerHTML='<nav><button id="back">← Powrót</button></nav><h2></h2><p>Otwieranie…</p>';
- $('#back').onclick=()=>{navigate(previous);window.scrollTo(0,position)};
+ main.innerHTML='<nav class="tools"><button id="back">← Powrót</button></nav><h2></h2><p>Otwieranie…</p>';
+ $('#back').onclick=()=>{if(history.state?.page===name&&history.state?.origin===previous)history.back();else{navigate(previous);window.scrollTo(0,position)}};
+ if(sequence.includes(name)&&sequence.length>1){
+ $('.tools').insertAdjacentHTML('beforeend','<button id="prev" aria-label="Poprzednie zdjęcie">←</button><span>'+(sequence.indexOf(name)+1)+' / '+sequence.length+'</span><button id="next" aria-label="Następne zdjęcie">→</button>');
+ $('#prev').onclick=()=>shiftPhoto(-1);$('#next').onclick=()=>shiftPhoto(1)
+ }
  $('main h2').textContent=data.labels[name]||name.split('/').pop();
  try{
- const u=await blob(name);if(!u)return;
  const pdf=data.files[name].type==='application/pdf';
+ const u=await blob(name);if(!u)return;
  $('main p').innerHTML='<a target="_blank" rel="noopener" href="'+u+'">Otwórz osobno ↗</a>　<a href="'+u+'" download>Pobierz ↓</a>';
  $('main p a[download]').download=name.split('/').pop();
  if(!pdf){
@@ -91,11 +141,22 @@ async function view(name){
  const book=document.createElement('div');book.className='book';main.append(book);
  zoom.onclick=()=>{const wide=book.classList.toggle('zoom');zoom.textContent=wide?'Dopasuj':'Powiększ'};
  const count=data.files[name].previews.length;
+ if(count>3){
+ const jump=document.createElement('select');jump.setAttribute('aria-label','Przejdź do strony');
+ for(let i=1;i<=count;i++)jump.add(new Option('Strona '+i+' z '+count,i));
+ actions.append(jump);jump.onchange=()=>book.children[Number(jump.value)-1].scrollIntoView({block:'start'});
+ }
+ const lazy=new IntersectionObserver(entries=>{
+ for(const ent of entries)if(ent.isIntersecting){
+  lazy.unobserve(ent.target);const pic=ent.target.querySelector('img');
+  blob(name,Number(pic.dataset.num)).then(src=>{if(src)pic.src=src}).catch(()=>{pic.alt='Błąd pobierania. Otwórz PDF osobno.'})
+ }
+ },{rootMargin:'600px'});observers.push(lazy);
  for(let i=0;i<count;i++){
-  const src=await blob(name,i);if(!src||!book.isConnected)return;
-  const pic=document.createElement('img');pic.src=src;pic.alt='Strona '+(i+1)+' z '+count;
+  const wrap=document.createElement('div'),pic=document.createElement('img');pic.alt='Strona '+(i+1)+' z '+count;pic.dataset.num=i;
+  const ratio=data.files[name].ratios?.[i];if(ratio)pic.style.aspectRatio=ratio;
   pic.onclick=()=>zoom.click();const num=document.createElement('small');num.textContent=pic.alt;
-  book.append(num,pic)
+  wrap.append(num,pic);book.append(wrap);if(count<=3){const src=await blob(name,i);if(!src||!book.isConnected)return;pic.src=src}else lazy.observe(wrap);
  }
  }catch{if(name===current)note.textContent='Nie udało się otworzyć pliku. Wróć i spróbuj ponownie.'}
 }
