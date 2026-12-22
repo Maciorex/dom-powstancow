@@ -75,7 +75,7 @@ form.onsubmit=async e=>{
  try{
  const raw=await crypto.subtle.importKey('raw',new TextEncoder().encode(link+'\n'+$('input').value),'PBKDF2',false,['deriveKey']);
  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob('apPJzHhYw5uwohyQTpkF7g=='),c=>c.charCodeAt(0)),iterations:600000,hash:'SHA-256'},raw,{name:'AES-GCM',length:256},false,['decrypt']);
- data=JSON.parse(new TextDecoder().decode(await decrypt('377772e4c44fd8e5c15cdecbf660d0fa.bin')));
+ data=JSON.parse(new TextDecoder().decode(await decrypt('0db8dbe75c308d9b1388c889727ffbd9.bin')));
  history.replaceState(null,'',location.pathname);form.reset();form.hidden=true;$('#inside').hidden=false;go(initial||'Galeria/index.html');history.replaceState({page:current},'',location.pathname)
  }catch(err){note.textContent='Nie udało się otworzyć. Sprawdź pełny link, hasło i połączenie.';button.disabled=false}
 };
@@ -84,7 +84,7 @@ function clean(){observers.forEach(o=>o.disconnect());observers=[];epoch++;urls.
 async function blob(name,page=-1){
  const version=epoch,f=data.files[name],buf=await decrypt(page===-2?f.thumb:page<0?f.id:f.previews[page]);
  if(version!==epoch)return;
- const url=URL.createObjectURL(new Blob([buf],{type:page===-2?'image/jpeg':f.type}));urls.push(url);return url
+ const url=URL.createObjectURL(new Blob([buf],{type:page===-2||page>=0?'image/jpeg':f.type}));urls.push(url);return url
 }
 let sequence=[],touch=null;
 function mode(page){
@@ -103,7 +103,7 @@ function render(page){
   const observer=new IntersectionObserver(async entries=>{
    if(!entries.some(x=>x.isIntersecting)||!img.isConnected)return;
    observer.disconnect();
-   try{const u=await blob(img.dataset.photo,media.previews?0:media.thumb&&img.closest("section")?-2:-1);if(u)img.src=u}catch{img.alt='Kliknij, aby ponowić pobieranie'}
+   try{const u=await blob(img.dataset.photo,media.thumb?-2:media.previews?0:-1);if(u)img.src=u}catch{img.alt='Kliknij, aby ponowić pobieranie'}
   },{rootMargin:'100px'});observers.push(observer);observer.observe(img)
  }
 }
@@ -162,7 +162,7 @@ async function view(name,step=false){
  $('main h2').textContent=data.labels[name]||name.split('/').pop();
  try{
  const pdf=data.files[name].type==='application/pdf';
- const u=await blob(name);if(!u)return;
+ const u=pdf?'#':await blob(name);if(!u)return;
  $('main p').innerHTML='<a target="_blank" rel="noopener" href="'+u+'">Otwórz osobno ↗</a>　<a href="'+u+'" download>Pobierz ↓</a>';
  $('main p a[download]').download=name.split('/').pop();
  if(!pdf){
@@ -170,6 +170,29 @@ async function view(name,step=false){
  }
  const actions=$('main p');actions.className='actions';
  actions.querySelector('[target]').textContent='Osobno ↗';actions.querySelector('[download]').textContent='Pobierz PDF ↓';
+ // The pages are independent previews. Fetch the original only on request.
+ let pending;
+ for(const link of actions.querySelectorAll('a')){
+  link.onclick=async event=>{
+   if(link.getAttribute('href')!=='#')return;
+   event.preventDefault();
+   if(pending)return;
+   const tab=link.hasAttribute('target')?window.open('about:blank','_blank'):null;
+   if(tab)tab.opener=null;
+   pending=true;actions.setAttribute('aria-busy','true');note.textContent='Pobieranie PDF…';
+   try{
+    const url=await blob(name);
+    if(!url||!actions.isConnected){tab?.close();return}
+    actions.querySelectorAll('a').forEach(el=>el.href=url);
+    note.textContent='';
+    if(tab)tab.location.replace(url);
+    else if(link.hasAttribute('download'))link.click();
+    else note.textContent='Pozwól na otwieranie nowej karty lub pobierz plik.';
+   }catch{
+    tab?.close();if(actions.isConnected)note.textContent='Nie udało się pobrać PDF. Spróbuj ponownie.';
+   }finally{pending=false;actions.removeAttribute('aria-busy')}
+  };
+ }
  const zoom=document.createElement('button');zoom.textContent='Powiększ';actions.append(zoom);
  const book=document.createElement('div');book.className='book';main.append(book);
  const count=data.files[name].previews.length;
@@ -211,7 +234,7 @@ async function view(name,step=false){
   lazy.unobserve(ent.target);const pic=ent.target.querySelector('img');
   blob(name,Number(pic.dataset.num)).then(src=>{if(src)pic.src=src}).catch(()=>{pic.alt='Błąd pobierania. Otwórz PDF osobno.'})
  }
- },{rootMargin:'600px'});observers.push(lazy);
+ },{rootMargin:'300px'});observers.push(lazy);
  for(let i=0;i<count;i++){
   const wrap=document.createElement('div'),pic=document.createElement('img');pic.alt='Strona '+(i+1)+' z '+count;pic.dataset.num=i;
   const ratio=data.files[name].ratios?.[i];if(ratio)pic.style.aspectRatio=ratio;
